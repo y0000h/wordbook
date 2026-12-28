@@ -1,0 +1,153 @@
+/* 색 모음: 여기만 바꾸면 전체 색이 바뀐다 */
+:root {
+  --paper: #f4f7fc; /* 종이 */
+  --rule: #cfd9ec; /* 종이 위의 줄 */
+  --blue: #1b2f8f; /* 파란 볼펜: 단어 */
+  --red: #c3142f; /* 빨간 볼펜: 뜻 */
+  --sheet: #d9203d; /* 빨간 암기 시트 */
+  --sheet-rule: #bd1631; /* 시트에 비치는 줄 */
+  --on-sheet: #ffffff; /* 시트 위 글자 */
+
+  /* 가운데 선에서 글자까지의 거리 */
+  --gap: clamp(14px, 2.4vw, 36px);
+
+  font-family: 'Hahmlet Variable', 'Batang', serif;
+  color-scheme: light dark;
+  color: var(--blue);
+  background: var(--paper);
+}
+
+/* 컴퓨터가 어두운 모드일 때 쓰는 색 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #111a3d;
+    --rule: #2a3766;
+    --blue: #dfe6ff;
+    --red: #ff9aa6;
+    --sheet: #c41c37;
+    --sheet-rule: #a5142c;
+  }
+}
+
+body {
+  margin: 0;
+}
+
+/* 화면이 길면 줄들이 늘어나서 끝까지 채운다 */
+main {
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
+}
+
+/* 맨 위: 왼쪽은 제목, 오른쪽은 시트 위의 안내 */
+.top {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.top > * {
+  display: flex;
+  align-items: flex-end;
+  margin: 0;
+  padding: 40px var(--gap) 16px;
+  line-height: 1.5;
+}
+
+h1 {
+  justify-content: flex-end;
+  border-bottom: 1px solid var(--rule);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.guide {
+  border-bottom: 1px solid var(--sheet-rule);
+  background: var(--sheet);
+  color: var(--on-sheet);
+  font-size: 1rem;
+  font-weight: 500;
+  word-break: keep-all;
+}
+
+.words {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+}
+
+/* 단어 한 줄: 단어와 뜻이 가운데 선에서 만난다 */
+.card {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  min-height: 72px;
+  padding: 0;
+  border: 0;
+  background: linear-gradient(var(--rule), var(--rule)) bottom / 100% 1px no-repeat;
+  color: inherit;
+  font: inherit;
+  font-size: clamp(1.625rem, 3.6vw, 3rem);
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.word {
+  min-width: 0;
+  padding: 8px var(--gap);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.meaning {
+  grid-area: 1 / 2;
+  min-width: 0;
+  padding: 8px var(--gap);
+  color: var(--red);
+  font-weight: 500;
+  text-align: left;
+  word-break: keep-all;
+}
+
+/* 뜻을 가리는 빨간 시트. 줄마다 한 조각씩이고, 이어 붙어서 한 장처럼 보인다 */
+.card::after {
+  content: '';
+  box-sizing: border-box;
+  grid-area: 1 / 2;
+  align-self: stretch;
+  border-bottom: 1px solid var(--sheet-rule);
+  background: var(--sheet);
+  clip-path: inset(0);
+  transition: clip-path 0.3s ease-out;
+}
+
+/* 마우스를 올린 줄은 시트 색이 살짝 진해진다 */
+@media (hover: hover) {
+  .card:hover::after {
+    background: var(--sheet-rule);
+  }
+}
+
+/* 스위치가 켜지면 그 줄의 시트가 오른쪽으로 걷힌다 */
+.card[aria-expanded='true']::after {
+  clip-path: inset(0 0 0 100%);
+}
+
+/* 키보드로 고른 줄: 종이와 시트 양쪽에서 다 보이게 두 겹으로 두른다 */
+.card:focus-visible {
+  position: relative;
+  outline: 3px solid var(--blue);
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px var(--paper);
+  z-index: 1;
+}
+
+/* 움직임 줄이기를 켠 사람에게는 바로 바뀌게 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .card::after {
+    transition: none;
+  }
+}
