@@ -11,6 +11,10 @@
   /* 가운데 선에서 글자까지의 거리 */
   --gap: clamp(14px, 2.4vw, 36px);
 
+  /* 줄 양쪽 끝 단추의 자리 */
+  --tool-space: 144px;
+  --tool-edge: clamp(6px, 1.4vw, 22px);
+
   font-family: 'Hahmlet Variable', 'Batang', serif;
   color-scheme: light dark;
   color: var(--blue);
@@ -40,33 +44,141 @@ main {
   min-height: 100svh;
 }
 
-/* 맨 위: 왼쪽은 제목, 오른쪽은 시트 위의 안내 */
+/* 맨 위: 왼쪽은 제목, 오른쪽은 시트 위의 외운 개수와 안내 */
 .top {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-}
-
-.top > * {
-  display: flex;
-  align-items: flex-end;
-  margin: 0;
-  padding: 40px var(--gap) 16px;
-  line-height: 1.5;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 h1 {
-  justify-content: flex-end;
-  border-bottom: 1px solid var(--rule);
+  margin: 0;
+  padding: 32px var(--gap) 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.5;
+  text-align: right;
+}
+
+.top-sheet {
+  padding: 32px var(--gap) 0;
+  background: var(--sheet);
+  color: var(--on-sheet);
+  word-break: keep-all;
+}
+
+.count,
+.guide {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.count {
   font-size: 1.375rem;
   font-weight: 700;
 }
 
 .guide {
-  border-bottom: 1px solid var(--sheet-rule);
-  background: var(--sheet);
-  color: var(--on-sheet);
   font-size: 1rem;
   font-weight: 500;
+}
+
+/* 단어 추가: 단어 칸은 왼쪽 종이에, 뜻 칸은 오른쪽 시트에 둔다 */
+.form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.form-word,
+.form-meaning {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 16px var(--gap) 20px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.form-word {
+  justify-content: flex-end;
+}
+
+.form-meaning {
+  border-color: var(--sheet-rule);
+  background: var(--sheet);
+}
+
+.form input,
+.form button {
+  box-sizing: border-box;
+  height: 48px;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  font: inherit;
+  font-size: 1.125rem;
+}
+
+.form input {
+  flex: 0 1 280px;
+  min-width: 0;
+  padding: 0 12px;
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.form .form-word input {
+  text-align: right;
+}
+
+.form .form-meaning input {
+  border-color: var(--paper);
+  color: var(--red);
+}
+
+.form input::placeholder {
+  color: inherit;
+  opacity: 0.75;
+}
+
+.form button {
+  flex: none;
+  padding: 0 20px;
+  background: var(--blue);
+  color: var(--paper);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.form :focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 2px;
+}
+
+.form .form-meaning :focus-visible {
+  outline-color: var(--on-sheet);
+}
+
+/* 빈 칸일 때 나오는 안내 */
+.form p {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.form-word p {
+  color: var(--red);
+  text-align: right;
+}
+
+.form-meaning p {
+  color: var(--on-sheet);
+}
+
+.empty {
+  margin: 0;
+  padding: 48px 20px;
+  font-size: 1.125rem;
+  text-align: center;
   word-break: keep-all;
 }
 
@@ -74,13 +186,57 @@ h1 {
   display: flex;
   flex: 1;
   flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 카드 한 줄의 바깥 틀: 생기고 지워질 때 높이가 펼쳐지고 접힌다 */
+.row {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-rows: 1fr;
+}
+
+.row-inner {
+  position: relative;
+  display: grid;
+  min-height: 0;
+}
+
+.row.is-new {
+  animation: row-open 0.3s ease-out;
+}
+
+.row.is-leaving {
+  overflow: hidden;
+  animation: row-close 0.3s ease-in forwards;
+}
+
+@keyframes row-open {
+  from {
+    flex-grow: 0;
+    grid-template-rows: 0fr;
+    overflow: hidden;
+    opacity: 0;
+  }
+  to {
+    overflow: hidden;
+  }
+}
+
+@keyframes row-close {
+  to {
+    flex-grow: 0;
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
 }
 
 /* 단어 한 줄: 단어와 뜻이 가운데 선에서 만난다 */
 .card {
   display: grid;
-  flex: 1;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   align-items: center;
   min-height: 72px;
   padding: 0;
@@ -93,9 +249,9 @@ h1 {
   cursor: pointer;
 }
 
+/* --tool-space: 양쪽 끝에 놓인 단추와 글자가 겹치지 않게 비워 두는 자리 */
 .word {
-  min-width: 0;
-  padding: 8px var(--gap);
+  padding: 8px var(--gap) 8px var(--tool-space);
   font-weight: 600;
   letter-spacing: -0.02em;
   text-align: right;
@@ -104,12 +260,12 @@ h1 {
 
 .meaning {
   grid-area: 1 / 2;
-  min-width: 0;
-  padding: 8px var(--gap);
+  padding: 8px var(--tool-space) 8px var(--gap);
   color: var(--red);
   font-weight: 500;
   text-align: left;
   word-break: keep-all;
+  overflow-wrap: anywhere;
 }
 
 /* 뜻을 가리는 빨간 시트. 줄마다 한 조각씩이고, 이어 붙어서 한 장처럼 보인다 */
@@ -136,6 +292,13 @@ h1 {
   clip-path: inset(0 0 0 100%);
 }
 
+/* 외운 줄은 흐려진다 */
+.is-done .word,
+.is-done .meaning,
+.is-done .card::after {
+  opacity: 0.45;
+}
+
 /* 키보드로 고른 줄: 종이와 시트 양쪽에서 다 보이게 두 겹으로 두른다 */
 .card:focus-visible {
   position: relative;
@@ -145,9 +308,115 @@ h1 {
   z-index: 1;
 }
 
-/* 움직임 줄이기를 켠 사람에게는 바로 바뀌게 한다 */
+/* 줄 양쪽 끝의 단추: 왼쪽은 외웠어요, 오른쪽은 지우기 */
+.tool {
+  position: absolute;
+  top: 50%;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 10px;
+  transform: translateY(-50%);
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--blue);
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tool:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: -3px;
+}
+
+@media (hover: hover) {
+  .tool:hover .tool-text {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+.done-button {
+  left: var(--tool-edge);
+}
+
+.delete-button {
+  right: var(--tool-edge);
+  color: var(--on-sheet);
+}
+
+/* 시트가 걷혔거나 흐려진 줄에서는 흰 글자가 안 보이므로 파란색으로 바꾼다 */
+.card[aria-expanded='true'] ~ .delete-button,
+.is-done .delete-button {
+  color: var(--blue);
+}
+
+.check {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 24px;
+  height: 24px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-family: system-ui, sans-serif;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.is-done .check {
+  border-color: var(--blue);
+  background: var(--blue);
+  color: var(--paper);
+}
+
+/* × 표시는 글자를 숨기는 좁은 화면에서만 쓴다 */
+.cross {
+  display: none;
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+@media (max-width: 720px) {
+  :root {
+    --tool-space: 48px;
+    --tool-edge: 2px;
+  }
+
+  .tool {
+    width: 44px;
+    padding: 0;
+  }
+
+  .tool-text {
+    display: none;
+  }
+
+  .cross {
+    display: block;
+  }
+
+  .form button {
+    padding: 0 14px;
+  }
+}
+
+/* 움직임 줄이기를 켠 사람에게는 바로 바뀌게 한다
+   카드 효과는 0으로 없애지 않고 아주 짧게 둔다. 효과가 끝나야 카드가 지워지기 때문이다 */
 @media (prefers-reduced-motion: reduce) {
   .card::after {
     transition: none;
+  }
+
+  .row.is-new,
+  .row.is-leaving {
+    animation-duration: 1ms;
   }
 }
