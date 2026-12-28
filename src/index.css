@@ -1,11 +1,50 @@
+/* 색이 천천히 바뀔 수 있게, 이 이름들은 "색"이라고 브라우저에 알려 준다 */
+@property --paper {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #f4f7fc;
+}
+
+@property --rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #cfd9ec;
+}
+
+@property --pen {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c3142f;
+}
+
+@property --sheet {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #d9203d;
+}
+
+@property --sheet-rule {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #bd1631;
+}
+
 /* 색 모음: 여기만 바꾸면 전체 색이 바뀐다 */
 :root {
+  /* 메뉴 탭 세 개의 색. 그 쪽의 시트 색이기도 하다 */
+  --tab-list: #d9203d;
+  --tab-quiz: #0a7a4c;
+  --tab-about: #2169cf;
+  --bar: #16225f; /* 메뉴 띠 */
+
+  /* 목록 쪽의 색 (다른 쪽은 아래 "쪽마다 다른 색"에서 바꾼다) */
   --paper: #f4f7fc; /* 종이 */
   --rule: #cfd9ec; /* 종이 위의 줄 */
-  --blue: #1b2f8f; /* 파란 볼펜: 단어 */
-  --red: #c3142f; /* 빨간 볼펜: 뜻 */
-  --sheet: #d9203d; /* 빨간 암기 시트 */
+  --pen: #c3142f; /* 뜻을 쓴 볼펜. 시트와 같은 색이다 */
+  --sheet: var(--tab-list); /* 암기 시트 */
   --sheet-rule: #bd1631; /* 시트에 비치는 줄 */
+
+  --blue: #1b2f8f; /* 파란 볼펜: 단어 */
   --on-sheet: #ffffff; /* 시트 위 글자 */
 
   /* 가운데 선에서 글자까지의 거리 */
@@ -17,19 +56,56 @@
 
   font-family: 'Hahmlet Variable', 'Batang', serif;
   color-scheme: light dark;
+  scroll-padding-top: 80px; /* 따라오는 메뉴 띠에 가려지지 않게 */
   color: var(--blue);
   background: var(--paper);
+}
+
+/* 쪽마다 다른 색 */
+main:has(.page-quiz) {
+  --paper: #e6f5ec;
+  --rule: #bcdcca;
+  --pen: #08683f;
+  --sheet: var(--tab-quiz);
+  --sheet-rule: #06633c;
+}
+
+main:has(.page-about) {
+  --paper: #e4efff;
+  --rule: #bdd2f0;
+  --pen: #1a56ad;
+  --sheet: var(--tab-about);
+  --sheet-rule: #1857b2;
 }
 
 /* 컴퓨터가 어두운 모드일 때 쓰는 색 */
 @media (prefers-color-scheme: dark) {
   :root {
+    --tab-list: #c41c37;
+    --tab-quiz: #0b6e46;
+    --tab-about: #1f5fb8;
+    --bar: #070c24;
+
     --paper: #111a3d;
     --rule: #2a3766;
-    --blue: #dfe6ff;
-    --red: #ff9aa6;
-    --sheet: #c41c37;
+    --pen: #ff9aa6;
     --sheet-rule: #a5142c;
+
+    --blue: #dfe6ff;
+  }
+
+  main:has(.page-quiz) {
+    --paper: #0c2a26;
+    --rule: #1f4a42;
+    --pen: #86e0b2;
+    --sheet-rule: #085a38;
+  }
+
+  main:has(.page-about) {
+    --paper: #0f2547;
+    --rule: #26426f;
+    --pen: #a3c8ff;
+    --sheet-rule: #184d98;
   }
 }
 
@@ -37,89 +113,133 @@ body {
   margin: 0;
 }
 
-/* 전체 틀: 맨 위 왼쪽은 제목과 메뉴, 오른쪽은 시트. 그 아래를 쪽 내용이 끝까지 채운다 */
+/* 전체 틀: 메뉴 띠, 쪽 제목, 쪽 내용을 위에서 아래로 쌓는다
+   쪽이 바뀌면 종이와 시트의 색이 0.3초 동안 바뀐다 */
 main {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
+  display: flex;
+  flex-direction: column;
   min-height: 100svh;
+  background: var(--paper);
+  transition:
+    --paper 0.3s ease-out,
+    --rule 0.3s ease-out,
+    --pen 0.3s ease-out,
+    --sheet 0.3s ease-out,
+    --sheet-rule 0.3s ease-out;
 }
 
 .page {
   display: flex;
+  flex: 1;
   flex-direction: column;
-  grid-column: 1 / -1;
 }
 
+/* 메뉴 띠: 화면을 내려도 맨 위에 붙어 있다 */
 .menu {
-  padding: 32px var(--gap) 0;
-  text-align: right;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  height: 72px;
+  overflow: clip; /* hidden으로 하면 탭을 누를 때 띠 안쪽이 밀려 올라간다 */
+  background: var(--bar);
 }
 
 h1 {
+  align-self: center;
   margin: 0;
-  font-size: 1.375rem;
-  font-weight: 700;
-  line-height: 1.5;
+  padding: 0 var(--gap);
+  color: #ffffff;
+  font-size: 1.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  text-align: right;
 }
 
 .menu nav {
   display: flex;
-  justify-content: flex-end;
-  gap: clamp(12px, 2vw, 24px);
-  line-height: 1.5;
+  gap: clamp(4px, 0.6vw, 8px);
+  padding-top: 10px;
 }
 
-/* 메뉴 글자의 위아래 여백은 누르기 쉽게 넓힌 자리다 */
-.menu a {
-  margin: -8px 0;
-  padding: 8px 0;
-  color: inherit;
-  font-weight: 500;
+/* 탭: 고르지 않은 탭은 아래로 내려가 있다 */
+.tab {
+  flex: 0 1 136px;
+  box-sizing: border-box;
+  height: 62px;
+  padding-top: 9px;
+  transform: translateY(16px);
+  border-radius: 10px 10px 0 0;
+  color: #ffffff;
+  font-size: clamp(1.125rem, 1.8vw, 1.375rem);
+  font-weight: 600;
+  line-height: 1.4;
+  text-align: center;
   text-decoration: none;
+  transition: transform 0.3s ease-out;
 }
 
-/* 지금 보고 있는 쪽 */
-.menu a[aria-current='page'] {
-  font-weight: 700;
-  text-decoration: underline 3px var(--sheet);
-  text-underline-offset: 6px;
+.tab-list {
+  background: var(--tab-list);
+}
+
+.tab-quiz {
+  background: var(--tab-quiz);
+}
+
+.tab-about {
+  background: var(--tab-about);
 }
 
 @media (hover: hover) {
-  .menu a:not([aria-current='page']):hover {
-    text-decoration: underline 1px;
-    text-underline-offset: 6px;
+  .tab:hover {
+    transform: translateY(10px);
   }
 }
 
-.menu a:focus-visible,
-.empty a:focus-visible,
+/* 지금 보고 있는 쪽의 탭: 올라와서 아래 시트와 이어진다 */
+.tab[aria-current='page'] {
+  transform: none;
+  font-weight: 800;
+}
+
+.tab:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: -6px;
+}
+
 .button:focus-visible {
   outline: 3px solid currentColor;
   outline-offset: 2px;
 }
 
-.top-sheet {
-  padding: 32px var(--gap) 16px;
-  background: var(--sheet);
-  color: var(--on-sheet);
-  word-break: keep-all;
+/* 쪽 제목: 왼쪽 종이에는 제목이나 개수, 오른쪽 시트에는 안내 */
+.page-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
 }
 
 .count,
 .guide {
+  align-content: center;
   margin: 0;
-  line-height: 1.5;
+  padding: 24px var(--gap) 18px;
+  line-height: 1.4;
+  word-break: keep-all;
 }
 
 .count {
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  text-align: right;
 }
 
 .guide {
-  font-size: 1rem;
+  background: var(--sheet);
+  color: var(--on-sheet);
+  font-size: clamp(1rem, 1.4vw, 1.25rem);
   font-weight: 500;
 }
 
@@ -172,7 +292,7 @@ h1 {
 
 .form .form-meaning input {
   border-color: var(--paper);
-  color: var(--red);
+  color: var(--pen);
 }
 
 .form input::placeholder {
@@ -207,7 +327,7 @@ h1 {
 }
 
 .form-word p {
-  color: var(--red);
+  color: var(--pen);
   text-align: right;
 }
 
@@ -215,18 +335,40 @@ h1 {
   color: var(--on-sheet);
 }
 
-.empty {
+/* 보여 줄 것이 없는 화면: 종이와 시트가 끝까지 이어진다 */
+.blank {
+  display: grid;
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.blank-title,
+.blank-sheet {
   margin: 0;
-  padding: 48px 20px;
-  font-size: 1.125rem;
-  text-align: center;
+  padding: 48px var(--gap);
   word-break: keep-all;
 }
 
-.empty a {
-  color: inherit;
-  font-weight: 700;
-  text-underline-offset: 4px;
+.blank-title {
+  font-size: clamp(1.625rem, 4.6vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  text-align: right;
+}
+
+.blank-sheet {
+  background: var(--sheet);
+  color: var(--on-sheet);
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.blank-sheet p {
+  max-width: 24em;
+  margin: 0 0 20px;
+  text-wrap: balance;
 }
 
 /* 퀴즈 쪽과 결과에서 쓰는 단추 */
@@ -252,155 +394,194 @@ h1 {
   outline-color: var(--blue);
 }
 
-/* 퀴즈: 왼쪽 종이에 단어, 오른쪽 시트에 보기 */
-.quiz {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-/* 위아래 칸의 크기가 같아서 답을 골라도 단어가 움직이지 않는다 */
-.quiz-left {
-  display: grid;
-  grid-template-rows: minmax(136px, 1fr) auto minmax(136px, 1fr);
-  padding: 0 var(--gap);
-  text-align: right;
-}
-
-.quiz-left p {
-  margin: 0;
-}
-
-.quiz-word {
-  grid-row: 2;
-  font-size: clamp(2rem, 7vw, 6rem);
-  font-weight: 600;
-  letter-spacing: -0.02em;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.quiz-answer {
-  grid-row: 3;
-  padding: 16px 0;
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.5;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
-.quiz-answer .button {
-  margin-top: 12px;
-}
-
-.choices {
-  display: flex;
-  flex-direction: column;
-  background: var(--sheet);
-}
-
-/* 보기 한 줄: 빨간 글자 위에 시트가 겹쳐 있다 */
-.choice {
-  display: grid;
-  flex: 1 0 auto;
-  min-height: 72px;
-  padding: 0;
-  border: 0;
-  background: var(--sheet);
-  font: inherit;
-  font-size: clamp(1.375rem, 3.6vw, 3rem);
-  font-weight: 500;
-  line-height: 1.2;
-  text-align: left;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-  cursor: pointer;
-}
-
-.choice:disabled {
-  cursor: default;
-}
-
-.choice-under,
-.choice-sheet {
-  grid-area: 1 / 1;
-  align-content: center;
-  padding: 8px var(--gap);
-  border-top: 1px solid var(--rule);
-}
-
-/* 정답이 되기 전에는 투명하게 두어 시트 틈으로 비치지 않게 한다 */
-.choice-under {
-  background: var(--paper);
-  color: var(--red);
-  opacity: 0;
-}
-
-.choice.is-right .choice-under {
-  opacity: 1;
-}
-
-.choice-sheet {
-  border-color: var(--sheet-rule);
-  background: var(--sheet);
-  color: var(--on-sheet);
-  clip-path: inset(0);
-  transition: clip-path 0.3s ease-out;
-}
-
-@media (hover: hover) {
-  .choice:enabled:hover .choice-sheet {
-    background: var(--sheet-rule);
-  }
-}
-
-.choice:focus-visible {
-  position: relative;
-  z-index: 1;
-  outline: 3px solid var(--on-sheet);
-  outline-offset: -6px;
-}
-
-/* 정답이면 시트가 오른쪽으로 걷힌다 */
-.choice.is-right .choice-sheet {
-  clip-path: inset(0 0 0 100%);
-}
-
-/* 답을 고른 뒤 나머지 보기는 흐려지고, 잘못 고른 보기는 또렷하게 남는다 */
-.choice:disabled .choice-sheet {
-  color: color-mix(in srgb, var(--on-sheet) 60%, var(--sheet));
-}
-
-.choice.is-wrong .choice-sheet {
-  color: var(--on-sheet);
-}
-
-/* 퀴즈 결과의 단추 두 개: 단어 추가 칸과 같은 자리에 놓인다 */
-.result-tools {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-}
-
-.result-tools > div {
-  padding: 0 var(--gap) 20px;
-}
-
-.result-tools > div:first-child {
-  text-align: right;
-}
-
-.result-tools > div:last-child {
-  background: var(--sheet);
-}
-
-.result-tools a.button {
+/* 시트 위에 놓는 단추는 종이색으로 뒤집는다 */
+.button.on-sheet {
   border-color: var(--paper);
   background: var(--paper);
   color: var(--blue);
 }
 
-.result-tools a.button:focus-visible {
+.button.on-sheet:focus-visible {
   outline-color: var(--on-sheet);
+}
+
+/* 맞음(✓)과 틀림(×) 표시 */
+.mark {
+  font-family: system-ui, sans-serif;
+  font-size: 0.75em;
+  font-weight: 700;
+}
+
+/* 퀴즈 진행 막대: 한 문제를 풀 때마다 왼쪽에서 오른쪽으로 차오른다 */
+.progress {
+  height: 12px;
+  overflow: hidden;
+  background: var(--rule);
+}
+
+.progress-fill {
+  height: 100%;
+  background: var(--blue);
+  transform-origin: left;
+  transition: transform 0.3s ease-out;
+}
+
+/* 퀴즈 카드가 놓이는 자리. 카드가 흔들려도 옆으로 스크롤이 생기지 않게 한다 */
+.quiz-stage {
+  position: relative;
+  display: grid;
+  flex: 1;
+  min-height: 240px;
+  overflow-x: clip;
+}
+
+/* 퀴즈 카드: 목록의 카드와 같은 모양이고 글자만 더 크다 */
+.card.quiz-card {
+  --tool-space: var(--gap);
+  font-size: clamp(2rem, 7vw, 6rem);
+}
+
+.quiz-card .meaning {
+  font-size: 0.75em;
+}
+
+/* 몰라요: 카드가 좌우로 살짝 흔들린다 */
+.quiz-card.is-shaking {
+  animation: shake 0.3s ease-in-out;
+}
+
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-10px);
+  }
+  40%,
+  80% {
+    transform: translateX(10px);
+  }
+}
+
+/* 알아요: 카드 가운데에서 색종이가 터진다 */
+.confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 10px;
+  height: 16px;
+  margin: -8px 0 0 -5px;
+  opacity: 0;
+  animation: confetti 0.4s ease-out;
+}
+
+/* --x, --y, --turn은 조각마다 다르다 (Confetti.jsx에서 정한다) */
+@keyframes confetti {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translate(var(--x), var(--y)) rotate(var(--turn));
+  }
+}
+
+/* 퀴즈의 단추 두 개: 하나는 왼쪽 종이에, 하나는 오른쪽 시트에 놓인다 */
+.quiz-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.quiz-tools > div {
+  padding: 0 var(--gap) 20px;
+}
+
+.quiz-tools > div:first-child {
+  text-align: right;
+}
+
+.quiz-tools > div:last-child {
+  background: var(--sheet);
+}
+
+/* 단추가 나오기 전에도 자리를 비워 두어서 카드가 밀리지 않는다 */
+.quiz-answers > div {
+  min-height: 56px;
+  padding: 24px var(--gap);
+}
+
+.quiz-answers .button {
+  justify-content: center;
+  min-width: min(100%, 160px);
+  min-height: 56px;
+  font-size: 1.25rem;
+}
+
+/* 퀴즈 결과: 아는 단어 개수 */
+.score {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.score p {
+  align-content: center;
+  margin: 0;
+  padding: 8px var(--gap) 20px;
+  line-height: 1.1;
+}
+
+.score-name {
+  font-size: clamp(1.625rem, 4.6vw, 4rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-align: right;
+  word-break: keep-all;
+}
+
+.score-number {
+  background: var(--sheet);
+  color: var(--on-sheet);
+  font-size: clamp(3.5rem, 11vw, 9rem);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-total {
+  font-size: 0.4em;
+  font-weight: 600;
+}
+
+/* 퀴즈 결과: 다시 볼 단어 목록의 제목 */
+.review-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin: 0;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.review-title span {
+  padding: 12px var(--gap);
+}
+
+.review-title span:first-child {
+  text-align: right;
+}
+
+.review-title span:last-child {
+  background: var(--sheet);
+  color: var(--on-sheet);
 }
 
 /* 왼쪽 낱말과 오른쪽 설명이 짝을 이루는 줄 (소개, 퀴즈 결과) */
@@ -421,7 +602,7 @@ h1 {
 .pairs dt,
 .pairs dd {
   align-content: center;
-  margin: 0;
+  margin: -1px 0 0; /* 윗줄과 1px 겹쳐서 틈이 비치지 않게 한다 */
   padding: 12px var(--gap);
   border-top: 1px solid var(--rule);
   line-height: 1.5;
@@ -439,21 +620,25 @@ h1 {
   border-color: var(--sheet-rule);
   background: var(--sheet);
   color: var(--on-sheet);
-  font-size: 1.125rem;
+  font-size: clamp(1.125rem, 1.6vw, 1.375rem);
   font-weight: 500;
 }
 
-/* 시트를 걷은 줄: 결과에서는 뜻을 바로 보여 준다. 글자 크기는 목록의 카드와 같다 */
-.pairs.is-open dt,
-.pairs.is-open dd {
-  font-size: clamp(1.625rem, 3.6vw, 3rem);
+/* 퀴즈 결과: 다시 볼 단어와 뜻 */
+.pairs.result > div {
+  min-height: 56px;
+}
+
+.pairs.result dt,
+.pairs.result dd {
+  padding: 6px var(--gap);
+  font-size: clamp(1.375rem, 2.8vw, 2.25rem);
   line-height: 1.2;
 }
 
-.pairs.is-open dd {
-  border-color: var(--rule);
-  background: var(--paper);
-  color: var(--red);
+/* 소개 쪽의 연습 줄 */
+.card.try {
+  flex: 1.6 0 auto;
 }
 
 .words {
@@ -463,6 +648,11 @@ h1 {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+
+/* 단어가 없을 때는 빈 화면(.blank)이 자리를 다 쓰게 한다 */
+.words:empty {
+  display: none;
 }
 
 /* 카드 한 줄의 바깥 틀: 생기고 지워질 때 높이가 펼쳐지고 접힌다 */
@@ -535,20 +725,21 @@ h1 {
 .meaning {
   grid-area: 1 / 2;
   padding: 8px var(--tool-space) 8px var(--gap);
-  color: var(--red);
+  color: var(--pen);
   font-weight: 500;
   text-align: left;
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
 
-/* 뜻을 가리는 빨간 시트. 줄마다 한 조각씩이고, 이어 붙어서 한 장처럼 보인다 */
+/* 뜻을 가리는 암기 시트. 줄마다 한 조각씩이고, 이어 붙어서 한 장처럼 보인다 */
 .card::after {
   content: '';
   box-sizing: border-box;
   grid-area: 1 / 2;
   align-self: stretch;
-  border-bottom: 1px solid var(--sheet-rule);
+  margin-top: -1px; /* 윗줄과 1px 겹쳐서 틈이 비치지 않게 한다 */
+  border-top: 1px solid var(--sheet-rule);
   background: var(--sheet);
   clip-path: inset(0);
   transition: clip-path 0.3s ease-out;
@@ -566,10 +757,9 @@ h1 {
   clip-path: inset(0 0 0 100%);
 }
 
-/* 외운 줄은 흐려진다 */
+/* 외운 줄은 글자가 흐려진다 */
 .is-done .word,
-.is-done .meaning,
-.is-done .card::after {
+.is-done .meaning {
   opacity: 0.45;
 }
 
@@ -625,10 +815,21 @@ h1 {
   color: var(--on-sheet);
 }
 
-/* 시트가 걷혔거나 흐려진 줄에서는 흰 글자가 안 보이므로 파란색으로 바꾼다 */
-.card[aria-expanded='true'] ~ .delete-button,
-.is-done .delete-button {
+/* 시트가 걷힌 줄에서는 흰 글자가 안 보이므로 파란색으로 바꾼다 */
+.card[aria-expanded='true'] ~ .delete-button {
   color: var(--blue);
+}
+
+/* 평소에는 ×만 보이다가, 그 줄에 마우스를 올리거나 키보드로 고르면 글자가 나온다 */
+@media (hover: hover) {
+  .delete-button .tool-text {
+    opacity: 0;
+  }
+
+  .row:hover .delete-button .tool-text,
+  .delete-button:focus-visible .tool-text {
+    opacity: 1;
+  }
 }
 
 .check {
@@ -651,9 +852,7 @@ h1 {
   color: var(--paper);
 }
 
-/* × 표시는 글자를 숨기는 좁은 화면에서만 쓴다 */
 .cross {
-  display: none;
   font-size: 1.5rem;
   line-height: 1;
 }
@@ -673,10 +872,6 @@ h1 {
     display: none;
   }
 
-  .cross {
-    display: block;
-  }
-
   .form button {
     padding: 0 14px;
   }
@@ -685,9 +880,19 @@ h1 {
 /* 움직임 줄이기를 켠 사람에게는 바로 바뀌게 한다
    카드 효과는 0으로 없애지 않고 아주 짧게 둔다. 효과가 끝나야 카드가 지워지기 때문이다 */
 @media (prefers-reduced-motion: reduce) {
+  main,
+  .tab,
   .card::after,
-  .choice-sheet {
+  .progress-fill {
     transition: none;
+  }
+
+  .quiz-card.is-shaking {
+    animation: none;
+  }
+
+  .confetti {
+    display: none;
   }
 
   .row.is-new,

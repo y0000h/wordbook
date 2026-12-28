@@ -1,7 +1,7 @@
+import { useState } from 'react'
 import PageTop from '../PageTop.jsx'
 
 const guides = [
-  { name: '단어 누르기', text: '빨간 시트가 걷히고 뜻이 보여요. 다시 누르면 가려져요.' },
   { name: '외웠어요', text: '외운 단어를 흐리게 하고, 맨 위에 외운 개수를 세어 줘요.' },
   { name: '추가', text: '단어와 뜻을 적으면 목록 맨 위에 새 줄이 생겨요.' },
   { name: '지우기', text: '다시 묻지 않고 바로 지워요.' },
@@ -11,10 +11,17 @@ const guides = [
 
 // 소개 쪽 (주소: /about)
 function About() {
+  // 스위치: 연습 줄의 뜻이 보이는지 기억한다
+  const [isOpen, setIsOpen] = useState(false)
+
   return (
     <>
-      <PageTop tab="소개 - 단어장" title="소개" guide="빨간 시트로 뜻을 가리고 외우는 단어장이에요." />
-      <div className="page">
+      <PageTop tab="소개 - 단어장" title="소개" guide="시트로 뜻을 가리고 외우는 단어장이에요. 아래 try를 눌러 보세요." />
+      <div className="page page-about">
+        <button type="button" className="card try" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+          <strong className="word">try</strong>
+          {isOpen && <span className="meaning">해 보다</span>}
+        </button>
         <dl className="pairs">
           {guides.map((item) => (
             <div key={item.name}>

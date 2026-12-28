@@ -42,8 +42,8 @@ function WordCard({ word, meaning, done, isNew, onToggleDone, onDelete }) {
           aria-label={`${word} 지우기`}
           onClick={() => setIsLeaving(true)}
         >
-          <span className="cross" aria-hidden="true">×</span>
           <span className="tool-text">지우기</span>
+          <span className="cross" aria-hidden="true">×</span>
         </button>
       </div>
     </li>

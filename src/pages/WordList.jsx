@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Blank from '../Blank.jsx'
 import PageTop from '../PageTop.jsx'
 import WordCard from '../WordCard.jsx'
 import WordForm from '../WordForm.jsx'
@@ -32,12 +33,16 @@ function WordList({ words, setWords }) {
     <>
       <PageTop
         tab="단어장"
-        title={`외운 단어 ${doneCount} / ${words.length}`}
+        title={`외운 단어 ${doneCount}\u00a0/\u00a0${words.length}`} // \u00a0은 줄이 바뀌지 않는 띄어쓰기
         guide="뜻을 떠올린 다음, 단어를 눌러 확인하세요."
       />
       <div className="page">
         <WordForm onAdd={addWord} />
-        {words.length === 0 && <p className="empty">단어가 없어요. 위 칸에 첫 단어를 적어 보세요.</p>}
+        {words.length === 0 && (
+          <Blank title="단어가 없어요">
+            <p>위 칸에 첫 단어와 뜻을 적어 보세요.</p>
+          </Blank>
+        )}
         <ul className="words">
           {/* map: 목록의 단어 하나마다 카드 한 장을 찍어 낸다 */}
           {words.map((item) => (
