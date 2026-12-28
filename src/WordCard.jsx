@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { Button, Card, CardActionArea, IconButton } from '@mui/material'
+import { isLong } from './isLong.js'
 
 // 블록(컴포넌트): 단어 카드 한 장
 // 스티커(props): word(단어), meaning(뜻), done(외웠는지), isNew(방금 추가했는지)와
@@ -10,6 +12,7 @@ function WordCard({ word, meaning, done, isNew, onToggleDone, onDelete }) {
   const [isLeaving, setIsLeaving] = useState(false)
 
   let className = 'row'
+  if (isLong(word, meaning)) className += ' is-long'
   if (done) className += ' is-done'
   if (isLeaving) className += ' is-leaving'
   else if (isNew) className += ' is-new'
@@ -20,14 +23,14 @@ function WordCard({ word, meaning, done, isNew, onToggleDone, onDelete }) {
   }
 
   return (
-    <li className={className} onAnimationEnd={handleAnimationEnd}>
+    <Card component="li" className={className} onAnimationEnd={handleAnimationEnd}>
       <div className="row-inner">
-        <button type="button" className="card" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
+        <CardActionArea className="card" aria-expanded={isOpen} onClick={() => setIsOpen(!isOpen)}>
           <strong className="word">{word}</strong>
           {isOpen && <span className="meaning">{meaning}</span>}
-        </button>
-        <button
-          type="button"
+        </CardActionArea>
+        <Button
+          variant="text"
           className="tool done-button"
           aria-pressed={done}
           aria-label={`${word} 외웠어요`}
@@ -35,18 +38,17 @@ function WordCard({ word, meaning, done, isNew, onToggleDone, onDelete }) {
         >
           <span className="check" aria-hidden="true">{done && '✓'}</span>
           <span className="tool-text">외웠어요</span>
-        </button>
-        <button
-          type="button"
+        </Button>
+        <IconButton
           className="tool delete-button"
           aria-label={`${word} 지우기`}
           onClick={() => setIsLeaving(true)}
         >
           <span className="tool-text">지우기</span>
           <span className="cross" aria-hidden="true">×</span>
-        </button>
+        </IconButton>
       </div>
-    </li>
+    </Card>
   )
 }
 

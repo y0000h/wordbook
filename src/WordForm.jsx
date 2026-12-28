@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Button, TextField } from '@mui/material'
 
 // 블록: 단어를 추가하는 입력 칸
 // 스티커: onAdd(추가할 때 부를 함수)를 밖에서 받아 온다
@@ -35,30 +36,34 @@ function WordForm({ onAdd }) {
   return (
     <form className="form" onSubmit={handleSubmit} noValidate>
       <div className="form-word">
-        <input
+        <TextField
+          className="field"
           name="word"
           value={word}
           onChange={(event) => setWord(event.target.value)}
           placeholder="새 단어"
-          aria-label="새 단어"
-          aria-invalid={wordError}
           autoComplete="off"
-          autoCapitalize="none"
+          error={wordError}
+          helperText={wordError && '단어를 적어 주세요.'}
+          slotProps={{
+            htmlInput: { 'aria-label': '새 단어', autoCapitalize: 'none' },
+            formHelperText: { role: 'alert' },
+          }}
         />
-        {wordError && <p role="alert">단어를 적어 주세요.</p>}
       </div>
       <div className="form-meaning">
-        <input
+        <TextField
+          className="field"
           name="meaning"
           value={meaning}
           onChange={(event) => setMeaning(event.target.value)}
           placeholder="뜻"
-          aria-label="뜻"
-          aria-invalid={meaningError}
           autoComplete="off"
+          error={meaningError}
+          helperText={meaningError && '뜻을 적어 주세요.'}
+          slotProps={{ htmlInput: { 'aria-label': '뜻' }, formHelperText: { role: 'alert' } }}
         />
-        <button type="submit">추가</button>
-        {meaningError && <p role="alert">뜻을 적어 주세요.</p>}
+        <Button type="submit" className="button">추가</Button>
       </div>
     </form>
   )

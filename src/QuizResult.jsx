@@ -1,6 +1,8 @@
 import { Link } from 'react-router-dom'
+import { Button } from '@mui/material'
 import Blank from './Blank.jsx'
 import PageTop from './PageTop.jsx'
+import { isLong } from './isLong.js'
 import useCountUp from './useCountUp.js'
 
 // 블록: 퀴즈를 다 풀었을 때 나오는 결과
@@ -26,8 +28,8 @@ function QuizResult({ total, reviews, onRestart }) {
           </p>
         </div>
         <div className="quiz-tools">
-          <div><button type="button" className="button" onClick={onRestart} autoFocus>다시 풀기</button></div>
-          <div><Link className="button on-sheet" to="/">목록으로 가기</Link></div>
+          <div><Button className="button" onClick={onRestart} autoFocus>다시 풀기</Button></div>
+          <div><Button className="button on-sheet" component={Link} to="/">목록으로 가기</Button></div>
         </div>
         {reviews.length === 0 ? (
           <Blank title="다시 볼 단어가 없어요">
@@ -41,7 +43,7 @@ function QuizResult({ total, reviews, onRestart }) {
             </h3>
             <dl className="pairs result">
               {reviews.map((item) => (
-                <div key={item.id}>
+                <div key={item.id} className={isLong(item.word, item.meaning) ? 'is-long' : undefined}>
                   <dt>{item.word}</dt>
                   <dd>{item.meaning}</dd>
                 </div>

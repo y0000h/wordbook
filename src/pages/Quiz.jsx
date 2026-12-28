@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Button, Card, CardActionArea, LinearProgress } from '@mui/material'
 import Blank from '../Blank.jsx'
 import Confetti from '../Confetti.jsx'
 import PageTop from '../PageTop.jsx'
 import QuizResult from '../QuizResult.jsx'
+import { isLong } from '../isLong.js'
 import { makeQuestions } from '../makeQuestions.js'
 
 const EFFECT_TIME = 400 // 효과를 보여 주고 다음 카드로 넘어가기까지의 시간 (1000이 1초)
@@ -56,7 +58,7 @@ function Quiz({ words }) {
         <div className="page page-quiz">
           <Blank title="단어가 없어요">
             <p>단어를 하나라도 추가하면 퀴즈를 풀 수 있어요.</p>
-            <Link className="button on-sheet" to="/">단어 추가하러 가기</Link>
+            <Button className="button on-sheet" component={Link} to="/">단어 추가하러 가기</Button>
           </Blank>
         </div>
       </>
@@ -72,6 +74,7 @@ function Quiz({ words }) {
   const solvedCount = answer === null ? step : step + 1
 
   let cardClass = 'card quiz-card'
+  if (isLong(question.word, question.meaning)) cardClass += ' is-long'
   if (answer === 'unknown') cardClass += ' is-shaking'
 
   return (
@@ -82,20 +85,16 @@ function Quiz({ words }) {
         guide={isOpen ? '알고 있던 단어인가요?' : '뜻을 떠올린 다음, 카드를 눌러 확인하세요.'}
       />
       <div className="page page-quiz">
-        <div
+        <LinearProgress
           className="progress"
-          role="progressbar"
+          variant="determinate"
           aria-label="푼 문제"
-          aria-valuemin={0}
-          aria-valuemax={questions.length}
-          aria-valuenow={solvedCount}
-        >
-          <div className="progress-fill" style={{ transform: `scaleX(${solvedCount / questions.length})` }} />
-        </div>
-        <div className="quiz-stage">
+          max={questions.length}
+          value={solvedCount}
+        />
+        <Card className="quiz-stage">
           {/* key가 바뀌면 카드를 새로 만든다. 그래서 다음 문제에서 시트가 다시 덮여 있다 */}
-          <button
-            type="button"
+          <CardActionArea
             key={question.id}
             className={cardClass}
             aria-expanded={isOpen}
@@ -109,15 +108,15 @@ function Quiz({ words }) {
                 {answer !== null && <span className="mark"> {answer === 'know' ? '✓' : '×'}</span>}
               </span>
             )}
-          </button>
+          </CardActionArea>
           {answer === 'know' && <Confetti />}
-        </div>
+        </Card>
         <div className="quiz-tools quiz-answers">
           <div>
-            {isOpen && <button type="button" className="button" onClick={() => choose('unknown')}>몰라요</button>}
+            {isOpen && <Button className="button" onClick={() => choose('unknown')}>몰라요</Button>}
           </div>
           <div>
-            {isOpen && <button type="button" className="button on-sheet" onClick={() => choose('know')}>알아요</button>}
+            {isOpen && <Button className="button on-sheet" onClick={() => choose('know')}>알아요</Button>}
           </div>
         </div>
       </div>
