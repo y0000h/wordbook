@@ -37,30 +37,71 @@ body {
   margin: 0;
 }
 
-/* 화면이 길면 줄들이 늘어나서 끝까지 채운다 */
+/* 전체 틀: 맨 위 왼쪽은 제목과 메뉴, 오른쪽은 시트. 그 아래를 쪽 내용이 끝까지 채운다 */
 main {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
   min-height: 100svh;
 }
 
-/* 맨 위: 왼쪽은 제목, 오른쪽은 시트 위의 외운 개수와 안내 */
-.top {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+.page {
+  display: flex;
+  flex-direction: column;
+  grid-column: 1 / -1;
+}
+
+.menu {
+  padding: 32px var(--gap) 0;
+  text-align: right;
 }
 
 h1 {
   margin: 0;
-  padding: 32px var(--gap) 0;
   font-size: 1.375rem;
   font-weight: 700;
   line-height: 1.5;
-  text-align: right;
+}
+
+.menu nav {
+  display: flex;
+  justify-content: flex-end;
+  gap: clamp(12px, 2vw, 24px);
+  line-height: 1.5;
+}
+
+/* 메뉴 글자의 위아래 여백은 누르기 쉽게 넓힌 자리다 */
+.menu a {
+  margin: -8px 0;
+  padding: 8px 0;
+  color: inherit;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+/* 지금 보고 있는 쪽 */
+.menu a[aria-current='page'] {
+  font-weight: 700;
+  text-decoration: underline 3px var(--sheet);
+  text-underline-offset: 6px;
+}
+
+@media (hover: hover) {
+  .menu a:not([aria-current='page']):hover {
+    text-decoration: underline 1px;
+    text-underline-offset: 6px;
+  }
+}
+
+.menu a:focus-visible,
+.empty a:focus-visible,
+.button:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
 }
 
 .top-sheet {
-  padding: 32px var(--gap) 0;
+  padding: 32px var(--gap) 16px;
   background: var(--sheet);
   color: var(--on-sheet);
   word-break: keep-all;
@@ -94,7 +135,7 @@ h1 {
   flex-wrap: wrap;
   align-content: flex-start;
   gap: 8px;
-  padding: 16px var(--gap) 20px;
+  padding: 0 var(--gap) 20px;
   border-bottom: 1px solid var(--rule);
 }
 
@@ -180,6 +221,239 @@ h1 {
   font-size: 1.125rem;
   text-align: center;
   word-break: keep-all;
+}
+
+.empty a {
+  color: inherit;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+
+/* 퀴즈 쪽과 결과에서 쓰는 단추 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-height: 48px;
+  padding: 0 20px;
+  border: 2px solid var(--blue);
+  border-radius: 4px;
+  background: var(--blue);
+  color: var(--paper);
+  font: inherit;
+  font-size: 1.125rem;
+  font-weight: 700;
+  text-decoration: none;
+  word-break: keep-all;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline-color: var(--blue);
+}
+
+/* 퀴즈: 왼쪽 종이에 단어, 오른쪽 시트에 보기 */
+.quiz {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+/* 위아래 칸의 크기가 같아서 답을 골라도 단어가 움직이지 않는다 */
+.quiz-left {
+  display: grid;
+  grid-template-rows: minmax(136px, 1fr) auto minmax(136px, 1fr);
+  padding: 0 var(--gap);
+  text-align: right;
+}
+
+.quiz-left p {
+  margin: 0;
+}
+
+.quiz-word {
+  grid-row: 2;
+  font-size: clamp(2rem, 7vw, 6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.quiz-answer {
+  grid-row: 3;
+  padding: 16px 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.quiz-answer .button {
+  margin-top: 12px;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  background: var(--sheet);
+}
+
+/* 보기 한 줄: 빨간 글자 위에 시트가 겹쳐 있다 */
+.choice {
+  display: grid;
+  flex: 1 0 auto;
+  min-height: 72px;
+  padding: 0;
+  border: 0;
+  background: var(--sheet);
+  font: inherit;
+  font-size: clamp(1.375rem, 3.6vw, 3rem);
+  font-weight: 500;
+  line-height: 1.2;
+  text-align: left;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.choice:disabled {
+  cursor: default;
+}
+
+.choice-under,
+.choice-sheet {
+  grid-area: 1 / 1;
+  align-content: center;
+  padding: 8px var(--gap);
+  border-top: 1px solid var(--rule);
+}
+
+/* 정답이 되기 전에는 투명하게 두어 시트 틈으로 비치지 않게 한다 */
+.choice-under {
+  background: var(--paper);
+  color: var(--red);
+  opacity: 0;
+}
+
+.choice.is-right .choice-under {
+  opacity: 1;
+}
+
+.choice-sheet {
+  border-color: var(--sheet-rule);
+  background: var(--sheet);
+  color: var(--on-sheet);
+  clip-path: inset(0);
+  transition: clip-path 0.3s ease-out;
+}
+
+@media (hover: hover) {
+  .choice:enabled:hover .choice-sheet {
+    background: var(--sheet-rule);
+  }
+}
+
+.choice:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 3px solid var(--on-sheet);
+  outline-offset: -6px;
+}
+
+/* 정답이면 시트가 오른쪽으로 걷힌다 */
+.choice.is-right .choice-sheet {
+  clip-path: inset(0 0 0 100%);
+}
+
+/* 답을 고른 뒤 나머지 보기는 흐려지고, 잘못 고른 보기는 또렷하게 남는다 */
+.choice:disabled .choice-sheet {
+  color: color-mix(in srgb, var(--on-sheet) 60%, var(--sheet));
+}
+
+.choice.is-wrong .choice-sheet {
+  color: var(--on-sheet);
+}
+
+/* 퀴즈 결과의 단추 두 개: 단어 추가 칸과 같은 자리에 놓인다 */
+.result-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.result-tools > div {
+  padding: 0 var(--gap) 20px;
+}
+
+.result-tools > div:first-child {
+  text-align: right;
+}
+
+.result-tools > div:last-child {
+  background: var(--sheet);
+}
+
+.result-tools a.button {
+  border-color: var(--paper);
+  background: var(--paper);
+  color: var(--blue);
+}
+
+.result-tools a.button:focus-visible {
+  outline-color: var(--on-sheet);
+}
+
+/* 왼쪽 낱말과 오른쪽 설명이 짝을 이루는 줄 (소개, 퀴즈 결과) */
+.pairs {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  margin: 0;
+}
+
+.pairs > div {
+  display: grid;
+  flex: 1 0 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  min-height: 72px;
+}
+
+.pairs dt,
+.pairs dd {
+  align-content: center;
+  margin: 0;
+  padding: 12px var(--gap);
+  border-top: 1px solid var(--rule);
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.pairs dt {
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
+  font-weight: 600;
+  text-align: right;
+}
+
+.pairs dd {
+  border-color: var(--sheet-rule);
+  background: var(--sheet);
+  color: var(--on-sheet);
+  font-size: 1.125rem;
+  font-weight: 500;
+}
+
+/* 시트를 걷은 줄: 결과에서는 뜻을 바로 보여 준다. 글자 크기는 목록의 카드와 같다 */
+.pairs.is-open dt,
+.pairs.is-open dd {
+  font-size: clamp(1.625rem, 3.6vw, 3rem);
+  line-height: 1.2;
+}
+
+.pairs.is-open dd {
+  border-color: var(--rule);
+  background: var(--paper);
+  color: var(--red);
 }
 
 .words {
@@ -411,7 +685,8 @@ h1 {
 /* 움직임 줄이기를 켠 사람에게는 바로 바뀌게 한다
    카드 효과는 0으로 없애지 않고 아주 짧게 둔다. 효과가 끝나야 카드가 지워지기 때문이다 */
 @media (prefers-reduced-motion: reduce) {
-  .card::after {
+  .card::after,
+  .choice-sheet {
     transition: none;
   }
 
