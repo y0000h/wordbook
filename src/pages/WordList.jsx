@@ -5,22 +5,12 @@ import WordCard from '../WordCard.jsx'
 import WordForm from '../WordForm.jsx'
 
 // 목록 쪽 (주소: /)
-// 스티커: words(단어 목록), setWords(목록을 바꾸는 함수), addWord(단어를 추가하는 함수)를 App에서 받아 온다
-function WordList({ words, setWords, addWord }) {
+// 스티커: words(단어 목록)와 목록을 바꾸는 함수 세 개(addWord, toggleDone, deleteWord)를 App에서 받아 온다
+function WordList({ words, addWord, toggleDone, deleteWord }) {
   // 방금 추가한 카드의 번호: 그 카드에만 나타나는 효과를 준다
   const [newId, setNewId] = useState(null)
 
   const doneCount = words.filter((item) => item.done).length
-
-  // 외웠어요: 번호가 같은 단어만 외운 표시를 뒤집는다
-  function toggleDone(id) {
-    setWords((now) => now.map((item) => (item.id === id ? { ...item, done: !item.done } : item)))
-  }
-
-  // 지우기: 번호가 다른 단어만 남긴다
-  function deleteWord(id) {
-    setWords((now) => now.filter((item) => item.id !== id))
-  }
 
   return (
     <>

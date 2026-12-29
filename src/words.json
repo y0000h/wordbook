@@ -1,0 +1,14 @@
+[
+  { "id": 1798449495368, "word": "I hope it doesn't rain tomorrow.", "meaning": "내일은 비가 안왔으면 좋겠어요" },
+  { "id": 1, "word": "apple", "meaning": "사과" },
+  { "id": 2, "word": "book", "meaning": "책" },
+  { "id": 3, "word": "coffee", "meaning": "커피" },
+  { "id": 4, "word": "water", "meaning": "물" },
+  { "id": 5, "word": "school", "meaning": "학교" },
+  { "id": 6, "word": "friend", "meaning": "친구" },
+  { "id": 7, "word": "music", "meaning": "음악" },
+  { "id": 8, "word": "weather", "meaning": "날씨" },
+  { "id": 9, "word": "travel", "meaning": "여행" },
+  { "id": 10, "word": "dream", "meaning": "꿈" },
+  { "id": 11, "word": "window", "meaning": "창문" }
+]
